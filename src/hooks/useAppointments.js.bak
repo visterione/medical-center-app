@@ -1,0 +1,141 @@
+import { useState, useEffect, useMemo } from 'react';
+import { AUTH_API_URL as CONFIG_AUTH_API_URL } from '../config/api.config';
+
+const RUNTIME_AUTH_URL = (typeof window !== 'undefined' && window.location && window.location.hostname)
+  ? `http://${window.location.hostname}:3011/api`
+  : CONFIG_AUTH_API_URL;
+
+export const useAppointments = () => {
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  
+
+  const loadAppointments = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${RUNTIME_AUTH_URL}/appointments`);
+      const data = await res.json();
+      if (data.success) {
+        setAppointments(data.appointments || []);
+      }
+    } catch (err) {
+      console.error('Ошибка загрузки записей:', err);
+      setError('Не удалось загрузить записи: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createAppointment = async (appointmentData) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${RUNTIME_AUTH_URL}/appointments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(appointmentData)
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+
+      await loadAppointments();
+      return data.appointment;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteAppointment = async (appointmentId) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${RUNTIME_AUTH_URL}/appointments/${appointmentId}`, { 
+        method: 'DELETE' 
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      
+      setAppointments(prev => prev.filter(a => a.id !== appointmentId));
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const confirmAppointment = async (appointmentId) => {
+    const tryRequest = async (url, options) => {
+      const res = await fetch(url, options);
+      const ct = res.headers.get('content-type') || '';
+      let payload = null;
+      if (ct.includes('application/json')) {
+        try { payload = await res.json(); } catch {}
+      } else {
+        try { payload = await res.text(); } catch {}
+      }
+      return { ok: res.ok, status: res.status, payload };
+    };
+
+    try {
+      setLoading(true);
+      // 1) Try PATCH /appointments/:id { status: 'confirmed' }
+      let result = await tryRequest(`${RUNTIME_AUTH_URL}/appointments/${appointmentId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'confirmed' })
+      });
+
+      // 2) Fallback: POST /appointments/:id/confirm
+      if (!result.ok && result.status === 404) {
+        result = await tryRequest(`${RUNTIME_AUTH_URL}/appointments/${appointmentId}/confirm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // 3) Fallback: POST /appointments/confirm { appointmentId }
+      // Note: centralized confirm route is not used anymore
+
+      // 4) Fallback: PUT /appointments/:id with full object (replace)
+      // No PUT fallback needed when PATCH/confirm provided by backend
+
+      if (!result.ok) {
+        const msg = typeof result.payload === 'string' && result.payload
+          ? result.payload
+          : (result.payload && result.payload.message) || `HTTP ${result.status}`;
+        throw new Error(`Не удалось подтвердить запись: ${msg}`);
+      }
+
+      setAppointments(prev => prev.map(a => a.id === appointmentId ? { ...a, status: 'confirmed' } : a));
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const appointmentCreators = useMemo(() => {
+    return Array.from(new Set(appointments.map(a => a.createdBy || '')))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, 'ru'));
+  }, [appointments]);
+
+  return {
+    appointments,
+    loading,
+    error,
+    setError,
+    loadAppointments,
+    createAppointment,
+    deleteAppointment,
+    confirmAppointment,
+    appointmentCreators
+  };
+};
+
