@@ -34,7 +34,7 @@ export const SecurityUtils = {
   },
   
   validateName: (name) => {
-    const regex = /^[А-ЯЁа-яёA-Za-z\s\-]+$/;
+    const regex = /^[А-ЯЁа-яёA-Za-z\s-]+$/;
     return regex.test(name) && name.length >= 2 && name.length <= 50;
   },
   
@@ -50,20 +50,28 @@ export const SecurityUtils = {
   },
   
   validateBirthDate: (date) => {
-    if (!SecurityUtils.validateDate(date)) return { valid: false, error: 'Некорректная дата' };
-    
-    const [day, month, year] = date.split('.').map(Number);
+    const value = typeof date === 'string' ? date.trim() : '';
+
+    if (!value) {
+      return { valid: true, error: '' };
+    }
+
+    if (!SecurityUtils.validateDate(value)) {
+      return { valid: false, error: 'Дата рождения указана неверно' };
+    }
+
+    const [day, month, year] = value.split('.').map(Number);
     const birthDate = new Date(year, month - 1, day);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
+
     if (birthDate > today) {
       return { valid: false, error: 'Дата рождения ещё не наступила' };
     }
-    
+
     return { valid: true, error: '' };
   },
-  
+
   validateTime: (time) => {
     const regex = /^\d{2}:\d{2}$/;
     if (!regex.test(time)) return false;

@@ -1,0 +1,15 @@
+[0;1;32m●[0m nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
+     Active: [0;1;32mactive (running)[0m since Wed 2025-11-19 08:40:02 MSK; 1 day 1h ago
+       Docs: man:nginx(8)
+   Main PID: 3349 (nginx)
+      Tasks: 3 (limit: 2325)
+     Memory: 4.4M
+        CPU: 79ms
+     CGroup: /system.slice/nginx.service
+             ├─3349 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             ├─3352 "nginx: worker process" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" ""
+             └─3353 "nginx: worker process" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" ""
+
+Nov 19 08:40:02 cv5473443.novalocal systemd[1]: Starting A high performance web server and a reverse proxy server...
+Nov 19 08:40:02 cv5473443.novalocal systemd[1]: Started A high performance web server and a reverse proxy server.

@@ -1,4 +1,4 @@
-import { AUTH_API_URL } from '../config/api.config';
+import { AUTH_API_URL } from '../config/api.config.js';
 
 export class DoctorBonusService {
   static async getMonthlySummary({ userId, month, doctorName } = {}) {

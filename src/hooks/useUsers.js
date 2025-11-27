@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { AUTH_API_URL } from '../config/api.config';
-import { SecurityUtils } from '../utils/security.utils';
+import { AUTH_API_URL } from '../config/api.config.js';
+import { SecurityUtils } from '../utils/security.utils.js';
 
 export const useUsers = () => {
   const [users, setUsers] = useState([]);

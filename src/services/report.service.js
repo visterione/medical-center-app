@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
-import { formatDateDMY, arrayBufferToBase64 } from '../utils/format.utils';
+import { formatDateDMY, arrayBufferToBase64 } from '../utils/format.utils.js';
 
 export class ReportService {
   static sanitizeForPdf(doc, value) {

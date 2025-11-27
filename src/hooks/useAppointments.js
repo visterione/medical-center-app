@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { AUTH_API_URL } from '../config/api.config';
+import { AUTH_API_URL } from '../config/api.config.js';
 
 const SERVICE_CONFIRM_STORAGE_KEY = 'confirmedAppointmentServices';
 const LEGACY_CONFIRM_STORAGE_KEY = 'confirmedAppointments';

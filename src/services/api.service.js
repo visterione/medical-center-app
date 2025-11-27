@@ -1,5 +1,5 @@
-import { API_CONFIG } from '../config/api.config';
-import { SecurityLogger } from '../utils/logger.utils';
+import { API_CONFIG } from '../config/api.config.js';
+import { SecurityLogger } from '../utils/logger.utils.js';
 
 export class ApiService {
   static async makeRequest(method, params = {}, attempt = 1) {

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AUTH_API_URL } from '../config/api.config';
+import { AUTH_API_URL } from '../config/api.config.js';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 

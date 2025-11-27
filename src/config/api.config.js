@@ -14,5 +14,5 @@ const envUrl = process.env.REACT_APP_AUTH_API_URL;
 export const AUTH_API_URL = envUrl || (
   isDevelopment
     ? `${window.location.protocol}//${window.location.hostname}:3011/api`
-    : 'http://192.168.1.180:3011/api'
+    : 'https://alfa-appointments.ru/auth/api'
 );

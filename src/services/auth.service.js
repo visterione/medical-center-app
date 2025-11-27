@@ -1,7 +1,7 @@
-import { AUTH_API_URL } from '../config/api.config';
-import { SECURITY_CONFIG } from '../config/security.config';
-import { SecurityUtils } from '../utils/security.utils';
-import { SecurityLogger } from '../utils/logger.utils';
+import { AUTH_API_URL } from '../config/api.config.js';
+import { SECURITY_CONFIG } from '../config/security.config.js';
+import { SecurityUtils } from '../utils/security.utils.js';
+import { SecurityLogger } from '../utils/logger.utils.js';
 
 export class AuthService {
   static async login(login, password) {
